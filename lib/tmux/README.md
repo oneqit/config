@@ -122,11 +122,12 @@ tmux 내에서 ssh 실행 시 TERM을 `xterm-256color`로 자동 변환 (원격 
 | 키 / 동작 | 설명 |
 |---|---|
 | `Prefix + Ctrl+s` | 세션 · 윈도우 · 페인 배치와 작업 디렉터리 저장 |
-| `Prefix + Ctrl+r` | 마지막 저장본 복원 |
+| `Prefix + Ctrl+r` | 마지막 저장본 복원 (`tmux-resurrect-append`) |
 | `Prefix + X` | 저장 후 tmux 서버 종료 (y로 확인) |
 | 자동 저장 | 15분마다 (continuum) |
-| 자동 복원 | tmux 서버가 새로 뜰 때 (재부팅 후 `t` 실행 등) |
 | `Prefix + I` | `.tmux.conf`에 추가한 TPM 플러그인 설치 |
+
+복원할 때 서버에 페인이 1개뿐이면(`t` 직후) 그 페인을 저장본으로 바꾼다. 페인이 2개 이상이면 기존 윈도우는 그대로 두고, 이미 있는 세션의 저장된 윈도우는 그 세션의 마지막 윈도우 뒤에 붙인다. 없는 세션은 그대로 만든다.
 
 Claude Code / Codex 페인은 저장할 때 `tmux-resurrect-agents` 훅이 명령을 세션 ID가 붙은 형태로 바꿔 두므로, 복원하면 같은 세션이 이어진다.
 

@@ -13,6 +13,8 @@ setup_tmux() {
   chmod +x "$HOME/.local/bin/tmux-agent-fork"
   deploy_config "tmux-resurrect-agents" "$_TMUX_DIR/tmux-resurrect-agents" "$HOME/.local/bin/tmux-resurrect-agents"
   chmod +x "$HOME/.local/bin/tmux-resurrect-agents"
+  deploy_config "tmux-resurrect-append" "$_TMUX_DIR/tmux-resurrect-append" "$HOME/.local/bin/tmux-resurrect-append"
+  chmod +x "$HOME/.local/bin/tmux-resurrect-append"
 
   local tpm_dir="$HOME/.tmux/plugins/tpm"
   if [[ -d "$tpm_dir" ]]; then
