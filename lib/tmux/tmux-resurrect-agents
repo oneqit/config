@@ -1,0 +1,82 @@
+#!/bin/sh
+# tmux-resurrect post-save-layout hook: rewrites the saved command of panes
+# running Claude Code or Codex so that a restore resumes the same session.
+# Usage: tmux-resurrect-agents <resurrect_file>
+#
+# Claude Code: session id from ~/.claude/sessions/<pid>.json matched by pane id.
+# Codex: session id from the rollout file the codex process holds open.
+# Panes whose session cannot be found keep the command resurrect saved.
+
+file="$1"
+map="$file.agents"
+
+claude_sid() {
+  for f in "$HOME"/.claude/sessions/*.json; do
+    [ -f "$f" ] || continue
+    grep -q "\"tmux\":\"[^\"]*\\.$1\"" "$f" || continue
+    kill -0 "$(basename "$f" .json)" 2>/dev/null || continue
+    sed -n 's/.*"sessionId":"\([^"]*\)".*/\1/p' "$f"
+    return
+  done
+}
+
+# claude_cmd <args> <sid>: original args without session selection flags, plus --resume
+claude_cmd() {
+  sid="$2"
+  set -f
+  set -- $1
+  set +f
+  out="$1"
+  shift
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --continue|-c|--fork-session) ;;
+      --resume|-r|--session-id) case "$2" in -*|'') ;; *) shift ;; esac ;;
+      *) out="$out $1" ;;
+    esac
+    shift
+  done
+  echo "$out --resume $sid"
+}
+
+# codex_cmd <args> <id>: original options without resume/fork selection, as codex resume <id>
+codex_cmd() {
+  id="$2"
+  set -f
+  set -- $1
+  set +f
+  shift
+  case "$1" in resume|fork) shift ;; esac
+  out="codex resume $id"
+  for a in "$@"; do
+    case "$a" in
+      --last|????????-????-????-????-????????????) ;;
+      *) out="$out $a" ;;
+    esac
+  done
+  echo "$out"
+}
+
+tmux list-panes -a -F '#{session_name}	#{window_index}	#{pane_index}	#{pane_id}	#{pane_pid}' |
+  while IFS='	' read -r s w i pane ppid; do
+    for p in $ppid $(ps -A -o pid= -o ppid= | awk -v p="$ppid" '$2 == p { print $1 }'); do
+      args=$(ps -o args= -p "$p")
+      case "$args" in
+        claude|claude\ *)
+          sid=$(claude_sid "$pane")
+          [ -n "$sid" ] && printf '%s\t%s\t%s\t%s\n' "$s" "$w" "$i" "$(claude_cmd "$args" "$sid")"
+          break ;;
+        codex|codex\ *)
+          id=$(lsof -p "$p" -Fn 2>/dev/null | sed -n 's|^n.*/rollout-.*-\([0-9a-f-]\{36\}\)\.jsonl$|\1|p' | head -1)
+          [ -n "$id" ] && printf '%s\t%s\t%s\t%s\n' "$s" "$w" "$i" "$(codex_cmd "$args" "$id")"
+          break ;;
+      esac
+    done
+  done > "$map"
+
+awk -F'\t' -v OFS='\t' '
+  FILENAME == ARGV[1] { cmd[$1 FS $2 FS $3] = $4; next }
+  $1 == "pane" && ($2 FS $3 FS $6) in cmd { $11 = ":" cmd[$2 FS $3 FS $6] }
+  { print }
+' "$map" "$file" > "$file.tmp" && mv "$file.tmp" "$file"
+rm -f "$map"

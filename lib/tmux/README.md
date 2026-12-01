@@ -115,6 +115,26 @@ tmux 내에서 ssh 실행 시 TERM을 `xterm-256color`로 자동 변환 (원격 
 | 더블클릭 | 공백 기준 단어 선택 (경로, 브랜치명, URL 전체 선택) 후 복사하고 copy-mode 종료 |
 | 드래그 | 놓는 순간 복사하고 copy-mode 종료 (tmux 기본 동작) |
 
+## 세션 저장 · 복구
+
+[TPM](https://github.com/tmux-plugins/tpm)으로 [tmux-resurrect](https://github.com/tmux-plugins/tmux-resurrect)와 [tmux-continuum](https://github.com/tmux-plugins/tmux-continuum)을 설치한다. `setup.sh`가 TPM과 플러그인을 함께 설치한다.
+
+| 키 / 동작 | 설명 |
+|---|---|
+| `Prefix + Ctrl+s` | 세션 · 윈도우 · 페인 배치와 작업 디렉터리 저장 |
+| `Prefix + Ctrl+r` | 마지막 저장본 복원 |
+| `Prefix + X` | 저장 후 tmux 서버 종료 (y로 확인) |
+| 자동 저장 | 15분마다 (continuum) |
+| 자동 복원 | tmux 서버가 새로 뜰 때 (재부팅 후 `t` 실행 등) |
+| `Prefix + I` | `.tmux.conf`에 추가한 TPM 플러그인 설치 |
+
+Claude Code / Codex 페인은 저장할 때 `tmux-resurrect-agents` 훅이 명령을 세션 ID가 붙은 형태로 바꿔 두므로, 복원하면 같은 세션이 이어진다.
+
+- Claude Code: `claude ... --resume <세션 ID>` (`~/.claude/sessions/<pid>.json`의 페인 ID로 세션을 찾는다)
+- Codex: `codex resume <세션 ID> ...` (codex 프로세스가 열어 둔 rollout 파일명으로 세션을 찾는다. 첫 메시지를 보내기 전 페인은 그냥 `codex`로 복원)
+
+종료 전에 `Prefix + Ctrl+s`로 저장해 두면 자동 저장 사이의 변경도 남는다.
+
 ## 입력기 상태 표시 및 자동 전환 (macOS 전용)
 
 상태바 우측에 현재 입력기(한/EN)를 표시한다. 한글 입력 중에는 `[한]`과 함께 배경색이 변경되고, 영문 입력 중에는 `[EN]`이 기본 스타일로 표시된다.

@@ -11,6 +11,32 @@ setup_tmux() {
   deploy_config "tmux 설정" "$_TMUX_DIR/.tmux.conf" "$HOME/.tmux.conf"
   deploy_config "tmux-agent-fork" "$_TMUX_DIR/tmux-agent-fork" "$HOME/.local/bin/tmux-agent-fork"
   chmod +x "$HOME/.local/bin/tmux-agent-fork"
+  deploy_config "tmux-resurrect-agents" "$_TMUX_DIR/tmux-resurrect-agents" "$HOME/.local/bin/tmux-resurrect-agents"
+  chmod +x "$HOME/.local/bin/tmux-resurrect-agents"
+
+  local tpm_dir="$HOME/.tmux/plugins/tpm"
+  if [[ -d "$tpm_dir" ]]; then
+    success "tpm 이미 설치됨 → 스킵"
+  else
+    info "tpm 설치 중..."
+    git clone -q https://github.com/tmux-plugins/tpm "$tpm_dir"
+    success "tpm 설치 완료 → \"$tpm_dir\""
+  fi
+  # install_plugins는 실행 중인 서버에서 TMUX_PLUGIN_MANAGER_PATH를 읽으므로 설정 없는 임시 서버를 띄운다.
+  # 메인 서버를 건드리지 않도록 서버는 -S로, install_plugins는 TMUX를 지운 환경으로 임시 소켓만 보게 한다.
+  local sock_dir sock
+  sock_dir="$(mktemp -d)"
+  sock="$sock_dir/tmux-$(id -u)/default"
+  mkdir -p "$(dirname "$sock")"
+  chmod 700 "$(dirname "$sock")"
+  tmux -S "$sock" -f /dev/null new-session -d \; set-environment -g TMUX_PLUGIN_MANAGER_PATH "$HOME/.tmux/plugins/"
+  if env -u TMUX TMUX_TMPDIR="$sock_dir" "$tpm_dir/bin/install_plugins" >/dev/null; then
+    success "tmux 플러그인 설치 완료"
+  else
+    warn "tmux 플러그인 설치 실패 → tmux 안에서 prefix + I 로 설치"
+  fi
+  tmux -S "$sock" kill-server
+  rm -rf "$sock_dir"
 }
 
 # ───────────────────────────────────────────────────────
