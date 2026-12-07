@@ -20,7 +20,18 @@ $(brew --prefix)/sbin/sshd -V
 - 설정: `$(brew --prefix)/etc/ssh/sshd_config`
 - 호스트 키: `$(brew --prefix)/etc/ssh/ssh_host_*`
 
-### 2-1) `sshd_config` 작성
+### 2-1) 호스트 키 새로 만들기
+
+Homebrew 패키지에 빌드 서버에서 만든 호스트 키(주석 `brew@...`)가 들어 있을 수 있다. 같은 패키지를 받은 누구나 가진 키이므로 설치 직후 새로 만든다.
+
+```bash
+cd "$(brew --prefix)/etc/ssh"
+for f in ssh_host_*_key.pub; do ssh-keygen -lf "$f"; done   # 주석이 brew@... 이면 교체
+rm ssh_host_*_key ssh_host_*_key.pub
+"$(brew --prefix)/bin/ssh-keygen" -A   # Homebrew ssh-keygen은 $(brew --prefix)/etc/ssh 에 만든다
+```
+
+### 2-2) `sshd_config` 작성
 
 ```bash
 sudo vi "$(brew --prefix)/etc/ssh/sshd_config"
@@ -120,6 +131,8 @@ sudo launchctl print system/homebrew.sshd
 
 `sshd_config`를 수정했거나 **`brew upgrade`로 openssh가 업그레이드**된 경우 재기동이 필요.
 업그레이드 후 재기동을 빼먹으면 기존 listener가 구 바이너리를 붙잡고 있어 클라이언트에서 `kex_exchange_identification: Connection closed by remote host` 발생.
+
+업그레이드가 호스트 키를 새로 만들고 기존 키를 `$(brew --prefix)/var/lib/openssh/host-keys-backup`으로 옮기기도 한다(10.6p2에서 확인). 재기동 전에 `ssh-keygen -lf`로 지문을 확인하고, 바뀌었으면 백업한 키를 되돌린다. 그대로 재기동하면 모든 클라이언트에서 `REMOTE HOST IDENTIFICATION HAS CHANGED`로 접속이 막힌다.
 
 ```bash
 sudo launchctl bootout system/homebrew.sshd
