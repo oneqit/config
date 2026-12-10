@@ -108,7 +108,9 @@ section.lens { display: grid; gap: 14px; }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px; display: grid; gap: 8px; min-width: 0; }
 .card-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; }
 .card-top .id { font-family: var(--font-mono); font-size: 0.78rem; color: var(--muted); }
-.card .loc { font-family: var(--font-mono); font-size: 0.8rem; color: var(--muted); overflow-wrap: anywhere; }
+.card .path { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 0; font-family: var(--font-mono); font-size: 0.8rem; color: var(--muted); overflow-wrap: anywhere; }
+.card .path li + li::before { content: "→"; margin: 0 6px; }
+.card .path li:last-child { color: var(--fg); }
 .card dl { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; font-size: 0.92rem; }
 .card dt { color: var(--muted); font-weight: 600; font-size: 0.82rem; padding-top: 2px; }
 .card dd { margin: 0; min-width: 0; max-width: 78ch; }
@@ -240,9 +242,11 @@ footer { color: var(--muted); font-size: 0.84rem; display: grid; gap: 4px; }
   </div>
   <div class="cards">
     <article class="card">
-      <div class="card-top"><span class="id">1-1</span><span class="sev low">낮음</span><h3>{제목 — 결함을 한 문장으로}</h3></div>
-      <div class="loc">{파일:줄 · 문서:줄 · 본문 문장}</div>
-      <dl><dt>무엇이</dt><dd>{어떤 입력 · 상황에서 어떻게 틀리는가}</dd>
+      <div class="card-top"><span class="id">1-1</span><span class="sev low">낮음</span><h3>{제목 — 어느 기능 · API 에서 호출자가 무엇을 잘못 보는가, 한 문장}</h3></div>
+      <!-- 경로 — 진입점에서 문제의 줄까지 위에서 아래로. 마지막 칸만 진하게 보인다 -->
+      <ol class="path"><li>{진입점 — GET /경로 · 잡 이름 · 문서:줄}</li><li>{거치는 함수}</li><li>{문제의 함수 · 테스트 — 파일:줄}</li></ol>
+      <dl><dt>이 기능</dt><dd>{진입점이 하는 일, 그 안에서 문제의 함수가 맡은 일 — PR 을 모르는 사람 기준 한두 문장}</dd>
+      <dt>문제</dt><dd>{어떤 입력 · 상황에서 그 함수가 무엇을 하고, 그래서 호출자가 무엇을 보는가 — 값이 든 예 하나}</dd>
       <dt>확인</dt><dd>{재현 방법 또는 따라간 코드 경로}</dd>
       <dt>고칠 길</dt><dd>{덜 침습적인 안 포함}</dd></dl>
     </article>
