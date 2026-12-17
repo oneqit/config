@@ -13,10 +13,12 @@ pane="$1"
 dir="$2"
 current="$3"
 
-if [ "$current" = codex ]; then
-  tmux split-window -v -t "$pane" -c "$dir" "codex fork --last --dangerously-bypass-approvals-and-sandbox"
-  exit
-fi
+# The Homebrew binary shows up as codex-aarch64-a
+case "$current" in
+  codex*)
+    tmux split-window -v -t "$pane" -c "$dir" "codex fork --last --dangerously-bypass-approvals-and-sandbox"
+    exit ;;
+esac
 
 cmd='claude --allow-dangerously-skip-permissions'
 sid=''
