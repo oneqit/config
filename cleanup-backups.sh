@@ -15,6 +15,9 @@ BACKUP_PATTERNS=(
   "$HOME/.config/starship.toml.backup."*
   "$HOME/.tmux.conf.backup."*
   "$HOME/.local/bin/tmux-agent-fork.backup."*
+  "$HOME/.local/bin/tmux-agent-status.backup."*
+  "$HOME/.local/bin/tmux-resurrect-agents.backup."*
+  "$HOME/.local/bin/tmux-resurrect-append.backup."*
   "$HOME/.zshrc.backup."*
   "$HOME/.config/ghostty/config.backup."*
   "$HOME/Library/Application Support/com.mitchellh.ghostty/config.backup."*

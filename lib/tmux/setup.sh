@@ -11,6 +11,8 @@ setup_tmux() {
   deploy_config "tmux 설정" "$_TMUX_DIR/.tmux.conf" "$HOME/.tmux.conf"
   deploy_config "tmux-agent-fork" "$_TMUX_DIR/tmux-agent-fork" "$HOME/.local/bin/tmux-agent-fork"
   chmod +x "$HOME/.local/bin/tmux-agent-fork"
+  deploy_config "tmux-agent-status" "$_TMUX_DIR/tmux-agent-status" "$HOME/.local/bin/tmux-agent-status"
+  chmod +x "$HOME/.local/bin/tmux-agent-status"
   deploy_config "tmux-resurrect-agents" "$_TMUX_DIR/tmux-resurrect-agents" "$HOME/.local/bin/tmux-resurrect-agents"
   chmod +x "$HOME/.local/bin/tmux-resurrect-agents"
   deploy_config "tmux-resurrect-append" "$_TMUX_DIR/tmux-resurrect-append" "$HOME/.local/bin/tmux-resurrect-append"

@@ -1,0 +1,34 @@
+#!/bin/sh
+# Set @agent (busy, waiting, idle) on every pane running Claude Code or Codex.
+# .tmux.conf runs this from status-right every status-interval and draws @agent in the window tabs.
+#
+# Claude Code: "status" in ~/.claude/sessions/<pid>.json, matched by pane id.
+# Codex: pane title (braille spinner while working, "Action Required" while waiting for approval).
+
+# LC_ALL=C: the braille spinner is matched by its UTF-8 bytes
+{
+  for f in "$HOME"/.claude/sessions/*.json; do
+    pid="${f##*/}"
+    kill -0 "${pid%.json}" 2>/dev/null && printf 'claude\t%s\n' "$(cat "$f")"
+  done
+  tmux list-panes -a -F 'pane	#{pane_id}	#{@agent}	#{pane_current_command}	#{pane_title}'
+} | LC_ALL=C awk -F'\t' '
+  $1 == "claude" {
+    if (!match($0, /"tmux":"[^"]*"/)) next
+    pane = substr($0, RSTART + 8, RLENGTH - 9)
+    sub(/.*\./, "", pane)
+    # Other values also accept input, e.g. "shell" (idle with a background shell running)
+    if (match($0, /"status":"[a-z]*"/)) {
+      s = substr($0, RSTART + 10, RLENGTH - 11)
+      status[pane] = s == "busy" || s == "waiting" ? s : "idle"
+    }
+    next
+  }
+  {
+    s = status[$2]
+    if ($4 ~ /^codex/) s = $5 ~ /Action Required/ ? "waiting" : $5 ~ /^\342[\240-\243]/ ? "busy" : "idle"
+    if (s == $3) next
+    if (s == "") print "set -pu -t " $2 " @agent"
+    else print "set -p -t " $2 " @agent " s
+  }
+' | tmux source-file -
