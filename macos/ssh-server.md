@@ -139,6 +139,12 @@ sudo launchctl bootout system/homebrew.sshd
 sudo launchctl bootstrap system /Library/LaunchDaemons/homebrew.sshd.plist
 ```
 
+openssh를 업그레이드했고 colima가 떠 있으면 colima도 재시작한다. colima의 포트 포워더가 Homebrew `ssh`라서, 그대로 두면 macOS 방화벽이 다른 기기에서 컨테이너 포트로 들어오는 연결을 끊는다(`curl: (52) Empty reply from server`, `127.0.0.1`로는 정상).
+
+```bash
+colima restart
+```
+
 ### 3-5) 중지/제거
 
 ```bash
