@@ -76,17 +76,13 @@ gaagc() {
 # ═══════════════════════════════════════════════════════
 #  Daily log
 # ═══════════════════════════════════════════════════════
-# quick daily log: 오늘 날짜의 일지 파일을 nvim으로 연다
+# quick daily log: 오늘 날짜의 일지 파일을 왼쪽 nvim으로 열고 오른쪽에 claude를 띄운다
 ql() {
   local kr=(월 화 수 목 금 토 일)
   local root="$HOME/code/oneqit/daily-log"
   local file="$root/$(date +%Y/%m/%d)-${kr[$(date +%u)]}.md"
-  if [[ -n "$TMUX" ]]; then
-    tmux rename-window daily-log
-    builtin cd "$root" && nvim "$file"
-  else
-    tmux new-session -n daily-log \; send-keys "cd ${(q)root} && nvim ${(q)file}" C-m
-  fi
+  # nvim 이 뜨기 전에 포커스를 왼쪽으로 옮긴다: nvim 이 보내는 터미널 질의의 응답은 활성 pane 으로 들어온다
+  (builtin cd "$root" && qlaude "cd ${(q)root} && tmux select-pane -t \$TMUX_PANE && nvim ${(q)file}")
 }
 
 # ═══════════════════════════════════════════════════════
