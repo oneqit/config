@@ -29,12 +29,7 @@ shell-integration-features = no-cursor
 
 # ─── 키 바인딩 ───
 keybind = shift+enter=text:\n
-keybind = global:ctrl+grave_accent=toggle_quick_terminal
-keybind = global:alt+space=toggle_visibility
-
-# ─── 퀵 터미널 ───
-quick-terminal-space-behavior = remain
-quick-terminal-animation-duration = 0
+keybind = global:alt+grave_accent=toggle_visibility
 
 # ─── 기타 ───
 macos-option-as-alt = true
