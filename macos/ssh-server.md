@@ -169,7 +169,13 @@ openssh를 업그레이드했고 colima가 떠 있으면 colima도 재시작한�
 colima restart
 ```
 
-둘 다 재시작한 뒤 옛 버전을 지운다.
+둘 다 재시작하면 macOS 방화벽이 새 `sshd`와 `ssh`를 허용할지 다시 묻는다. 창은 다른 기기에서 처음 연결할 때 Mac 화면에 뜨고, 허용할 때까지 SSH와 컨테이너 포트는 연결만 되고 응답이 없다. Mac 화면이나 원격 데스크톱을 볼 수 있을 때 다른 기기에서 두 포트에 한 번씩 연결해 창을 띄우고 둘 다 허용한다(하나를 허용해야 다음 창이 뜬다).
+
+```bash
+/usr/libexec/ApplicationFirewall/socketfilterfw --listapps | grep -A1 "$(basename "$(readlink "$(brew --prefix)/opt/openssh")")"   # 새 버전의 ssh와 sshd가 모두 Allow여야 한다
+```
+
+허용한 뒤 옛 버전을 지운다.
 
 ```bash
 brew cleanup openssh
