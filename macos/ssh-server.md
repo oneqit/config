@@ -55,6 +55,7 @@ HostKey /opt/homebrew/etc/ssh/ssh_host_rsa_key
 ```sshconfig
 PubkeyAuthentication yes
 PasswordAuthentication no
+KbdInteractiveAuthentication no
 PermitRootLogin no
 ```
 
@@ -97,6 +98,7 @@ sudo vi /Library/LaunchDaemons/homebrew.sshd.plist
   <array>
     <string>/opt/homebrew/opt/openssh/sbin/sshd</string>
     <string>-D</string>
+    <string>-e</string>
   </array>
 
   <key>RunAtLoad</key>
@@ -127,6 +129,20 @@ sudo launchctl bootstrap system /Library/LaunchDaemons/homebrew.sshd.plist
 sudo launchctl print system/homebrew.sshd
 ```
 
+#### 로그 확인
+
+plist의 `-e`가 접속 기록(IP, 계정 이름, 성공 여부)을 `StandardErrorPath`에 남긴다. 시각은 남지 않는다.
+
+```bash
+tail -f /var/log/homebrew.sshd.err
+```
+
+`-e` 없이 등록한 plist에는 아래 한 줄로 더하고 3-4대로 재기동한다.
+
+```bash
+sudo /usr/libexec/PlistBuddy -c "Add :ProgramArguments: string -e" /Library/LaunchDaemons/homebrew.sshd.plist
+```
+
 ### 3-4) 설정 변경 후 반영
 
 `sshd_config`를 수정했거나 **`brew upgrade`로 openssh가 업그레이드**된 경우 재기동이 필요.
@@ -138,6 +154,8 @@ sudo launchctl print system/homebrew.sshd
 sudo launchctl bootout system/homebrew.sshd
 sudo launchctl bootstrap system /Library/LaunchDaemons/homebrew.sshd.plist
 ```
+
+`bootout`에서 SSH 연결이 끊길 수 있으므로 Mac 화면이나 원격 데스크톱의 터미널에서 실행한다. `bootstrap`이 `Input/output error`로 실패하면 몇 초 뒤 다시 실행한다.
 
 openssh를 업그레이드했고 colima가 떠 있으면 colima도 재시작한다. colima의 포트 포워더가 Homebrew `ssh`라서, 그대로 두면 macOS 방화벽이 다른 기기에서 컨테이너 포트로 들어오는 연결을 끊는다(`curl: (52) Empty reply from server`, `127.0.0.1`로는 정상).
 
