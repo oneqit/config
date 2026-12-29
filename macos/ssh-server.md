@@ -148,6 +148,12 @@ sudo /usr/libexec/PlistBuddy -c "Add :ProgramArguments: string -e" /Library/Laun
 `sshd_config`를 수정했거나 **`brew upgrade`로 openssh가 업그레이드**된 경우 재기동이 필요.
 업그레이드 후 재기동을 빼먹으면 기존 listener가 구 바이너리를 붙잡고 있어 클라이언트에서 `kex_exchange_identification: Connection closed by remote host` 발생.
 
+옛 버전을 지우지 않고 업그레이드하면 재기동할 때까지 기존 listener가 계속 접속을 받는다.
+
+```bash
+HOMEBREW_NO_INSTALL_CLEANUP=1 brew upgrade openssh
+```
+
 업그레이드가 호스트 키를 새로 만들고 기존 키를 `$(brew --prefix)/var/lib/openssh/host-keys-backup`으로 옮기기도 한다(10.6p2에서 확인). 재기동 전에 `ssh-keygen -lf`로 지문을 확인하고, 바뀌었으면 백업한 키를 되돌린다. 그대로 재기동하면 모든 클라이언트에서 `REMOTE HOST IDENTIFICATION HAS CHANGED`로 접속이 막힌다.
 
 ```bash
@@ -161,6 +167,12 @@ openssh를 업그레이드했고 colima가 떠 있으면 colima도 재시작한�
 
 ```bash
 colima restart
+```
+
+둘 다 재시작한 뒤 옛 버전을 지운다.
+
+```bash
+brew cleanup openssh
 ```
 
 ### 3-5) 중지/제거
